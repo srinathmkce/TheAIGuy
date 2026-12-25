@@ -10,7 +10,7 @@ Each folder here is a small, self-contained experiment. Most were built for vide
 
 | Area | Experiment | What you'll learn | Type |
 |---|---|---|---|
-| **RAG** | [RAG Pipeline Series](RAG/rag/rag-notebooks) | Build RAG from first principles over 14 notebooks: chunking, BM25, embeddings, hybrid search, re-ranking, agentic RAG with LangGraph, MLflow evaluation | Notebook course |
+| **RAG** | [RAG Pipeline Series](RAG/chat-with-doc/rag-notebooks) | Build RAG from first principles over 14 notebooks: chunking, BM25, embeddings, hybrid search, re-ranking, agentic RAG with LangGraph, MLflow evaluation | Notebook course |
 | | [Acme Assistant (Agentic RAG)](RAG/acme-assistant) | Enterprise agentic RAG chatbot over one HR/IT/Finance knowledge base: 20 notebooks (reranking, query rewriting, multi-hop, memory, tools, skills, MCP, evaluation) plus a FastAPI + React app, with MLflow 3.19 tracing, prompt/skill/MCP registries, AI Gateway and cost tracking | Notebook series + full-stack app |
 | | [AI Career Pilot (Agentic RAG)](RAG/career-pilot) | Agentic RAG career coach for AI/ML students built on open data only (O*NET, Stack Overflow Developer Survey 2026, open course repos): 22 notebooks (hybrid search + rerank, guarded text-to-SQL, memory, skills, MCP, evaluation, AI Gateway, cost tracking) plus a FastAPI + React app, all traced in MLflow 3.19 with `gpt-6-luna` for under $3 | Notebook series + full-stack app |
 | **Computer Vision** | [Invoice Extraction with VLMs](ComputerVision/invoice_extraction) | 9-part series: baseline, metrics, vLLM inference, Unsloth fine-tuning of Qwen-VL on CORD-v2 | Notebooks + video series |
@@ -36,7 +36,7 @@ Each folder here is a small, self-contained experiment. Most were built for vide
 ## 📚 Highlights
 
 ### 🔎 RAG: from first principles to agents
-[`RAG/rag/rag-notebooks`](RAG/rag/rag-notebooks) is a complete course. All 14 notebooks run against one real 58-page document ([`rag.pdf`](RAG/rag/dataset/rag.pdf)), so you can compare results from one notebook to the next.
+[`RAG/chat-with-doc/rag-notebooks`](RAG/chat-with-doc/rag-notebooks) is a complete course. All 14 notebooks run against one real 58-page document ([`rag.pdf`](RAG/chat-with-doc/dataset/rag.pdf)), so you can compare results from one notebook to the next.
 
 - **Retrieval (1–10):** loading → chunking → TF-IDF/BM25 → dense embeddings → Chroma → metadata filtering → hybrid search with RRF → retrieval metrics (MRR, NDCG) → cross-encoder re-ranking
 - **Generation & agents (11–13):** Gradio RAG app → tool-calling agent (document + web search) → stateful LangGraph agent with memory
