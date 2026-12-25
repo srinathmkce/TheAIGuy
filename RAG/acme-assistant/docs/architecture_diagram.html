@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Acme Assistant architecture</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #e0d4fb; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; }
+  svg text { font-family: "Segoe UI", Inter, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<svg id="d" xmlns="http://www.w3.org/2000/svg" width="1900" height="1450" viewBox="0 0 1900 1450"></svg>
+<script>
+const W = 1900, H = 1450;
+const svg = document.getElementById('d');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent = svg, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+};
+
+// ---------- palette ----------
+const C = {
+  client: '#1f8fd1', api: '#4f9d2d', agent: '#ee7410', llm: '#7b4af0',
+  tools: '#c22fb1', retr: '#0e9f90', data: '#d93f4a', mlf: '#0b6fd6',
+  ink: '#1d2433', mute: '#5d6678',
+};
+
+// ---------- defs ----------
+const defs = el('defs');
+const mk = (id, color) => {
+  const m = el('marker', { id, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
+};
+for (const [k, v] of Object.entries(C)) mk('a-' + k, v);
+mk('a-ink', C.ink);
+const sh = el('filter', { id: 'shadow', x: '-10%', y: '-10%', width: '120%', height: '125%' }, defs);
+el('feDropShadow', { dx: 0, dy: 6, stdDeviation: 10, 'flood-color': '#3b2a78', 'flood-opacity': 0.16 }, sh);
+const sh2 = el('filter', { id: 'tile', x: '-20%', y: '-20%', width: '140%', height: '150%' }, defs);
+el('feDropShadow', { dx: 0, dy: 2, stdDeviation: 2.5, 'flood-color': '#000', 'flood-opacity': 0.18 }, sh2);
+
+// ---------- background + card ----------
+el('rect', { x: 0, y: 0, width: W, height: H, fill: '#e0d4fb' });
+el('rect', { x: 40, y: 40, width: W - 80, height: H - 80, rx: 30, fill: '#fff', filter: 'url(#shadow)' });
+
+// title
+el('text', { x: 90, y: 100, 'font-size': 34, 'font-weight': 700, fill: C.ink }, svg, 'Acme Assistant: agentic RAG with MLflow observability');
+el('text', { x: 90, y: 134, 'font-size': 17, fill: C.mute }, svg, 'End-to-end flow from the user\u2019s browser to the policy index, the LLM and MLflow');
+
+// ---------- grid ----------
+const colX = i => 300 + i * 138;               // 8 columns: 300 .. 1266
+const rows = { client: 235, api: 420, agent: 605, tools: 790, retr: 975, data: 1160 };
+const BAND_X1 = 80, BAND_X2 = 1440, HALF = 72;
+
+const bands = [
+  ['client', 'Client layer', 'React 19 + Vite', C.client],
+  ['api', 'API layer', 'FastAPI :8000', C.api],
+  ['agent', 'Agent layer', 'LangGraph, memory, skills', C.agent],
+  ['tools', 'Tools layer', 'user_id injected server-side', C.tools],
+  ['retr', 'Retrieval layer', 'hybrid search, rerank, cite', C.retr],
+  ['data', 'Data and models', 'all local, no extra paid calls', C.data],
+];
+for (const [key, title, sub, color] of bands) {
+  const y = rows[key];
+  el('rect', { x: BAND_X1, y: y - HALF, width: BAND_X2 - BAND_X1, height: HALF * 2, rx: 16, fill: color, 'fill-opacity': 0.035, stroke: color, 'stroke-width': 2, 'stroke-dasharray': '7 6' });
+  // header: white backing so the dashed border never strikes through the text
+  el('rect', { x: BAND_X1 + 8, y: y - HALF - 10, width: 56 + title.length * 9.6 + 8, height: 24, fill: '#fff' });
+  el('rect', { x: BAND_X1 + 14, y: y - HALF - 14, width: 30, height: 30, rx: 6, fill: color });
+  el('path', { d: `M${BAND_X1 + 24},${y - HALF - 5} v16 M${BAND_X1 + 24},${y - HALF - 5} h13 l-3,4 l3,4 h-13`, stroke: '#fff', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  el('text', { x: BAND_X1 + 54, y: y - HALF + 6, 'font-size': 17, 'font-weight': 700, fill: C.ink }, svg, title);
+  const sw = sub.length * 6.5 + 16;
+  el('rect', { x: BAND_X2 - 16 - sw, y: y - HALF - 9, width: sw, height: 20, fill: '#fff' });
+  el('text', { x: BAND_X2 - 24, y: y - HALF + 5, 'font-size': 13, 'text-anchor': 'end', fill: C.mute }, svg, sub);
+}
+
+// LLM sub-box inside agent band (cols 3-5)
+{
+  const y = rows.agent, x1 = colX(3) - 70, x2 = colX(5) + 70;
+  el('rect', { x: x1, y: y - 70, width: x2 - x1, height: 142, rx: 14, fill: C.llm, 'fill-opacity': 0.06, stroke: C.llm, 'stroke-width': 2, 'stroke-dasharray': '5 5' });
+  el('text', { x: x2 - 12, y: y - 53, 'font-size': 12.5, 'font-weight': 700, 'text-anchor': 'end', fill: C.llm }, svg, 'LLM layer (LangChain)');
+}
+
+// ---------- nodes ----------
+const nodes = {};
+function node(id, col, row, glyph, label, color, sub) {
+  const x = colX(col), y = rows[row];
+  nodes[id] = { x, y, color };
+  const g = el('g');
+  el('rect', { x: x - 30, y: y - 40, width: 60, height: 60, rx: 15, fill: color, filter: 'url(#tile)' }, g);
+  el('rect', { x: x - 30, y: y - 40, width: 60, height: 30, rx: 15, fill: '#fff', 'fill-opacity': 0.12 }, g);
+  el('text', { x, y: y - 3, 'font-size': 29, 'text-anchor': 'middle', 'font-family': '"Segoe UI Emoji","Apple Color Emoji",sans-serif' }, g, glyph);
+  const lines = label.split('\n');
+  lines.forEach((ln, i) => el('text', { x, y: y + 38 + i * 15, 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle', fill: C.ink }, g, ln));
+  if (sub) el('text', { x, y: y + 38 + lines.length * 15, 'font-size': 11, 'text-anchor': 'middle', fill: C.mute }, g, sub);
+}
+
+// Client
+node('user', 0, 'client', '\u{1F464}', 'Employee', C.client, 'picks a user');
+node('ui', 1, 'client', '\u{1F4AC}', 'Chat UI', C.client, 'streaming answer');
+node('cite', 2, 'client', '\u{1F4CE}', 'Citations and\nsource panel', C.client);
+node('chips', 4, 'client', '\u{1F9F0}', 'Tool chips and\nmemory panel', C.client);
+node('thumbs', 3, 'client', '\u{1F44D}', 'Thumbs up/down\n+ comment', C.client);
+// API
+node('auth', 0, 'api', '\u{1F510}', 'Auth + CORS', C.api, 'X-User-Id, 401');
+node('chat', 1, 'api', '\u26A1', 'POST /api/chat', C.api, 'SSE stream');
+node('sess', 2, 'api', '\u{1F9E0}', '/sessions\n/memory', C.api);
+node('fb', 3, 'api', '\u2705', 'POST /feedback', C.api, 'trace_id');
+node('misc', 4, 'api', '\u{1F4CB}', '/users /config\n/health', C.api);
+// Agent
+node('store', 0, 'agent', '\u{1F4BE}', 'Session store', C.agent, 'SQLite app.db');
+node('svc', 1, 'agent', '\u2699\uFE0F', 'ChatService', C.agent, 'one traced turn');
+node('lg', 2, 'agent', '\u{1F578}\uFE0F', 'LangGraph\nagent', C.agent);
+node('gpt', 3, 'agent', '\u{1F916}', 'gpt-6-luna', C.llm, 'tested model');
+node('gem', 4, 'agent', '\u2728', 'Gemini', C.llm, 'supported');
+node('gw', 5, 'agent', '\u{1F6AA}', 'AI Gateway', C.llm, 'acme-chat (optional)');
+node('skills', 6, 'agent', '\u{1F9E9}', 'Skills loader', C.agent, 'progressive');
+// Tools
+node('search', 0, 'tools', '\u{1F50E}', 'search_policies', C.tools, 'RAG + citations');
+node('emp', 2, 'tools', '\u{1F5C4}\uFE0F', 'query_employee_db', C.tools, 'own row, SELECT only');
+node('calc', 3, 'tools', '\u{1F9EE}', 'calculate_leave\n_entitlement', C.tools);
+node('tick', 5, 'tools', '\u{1F3AB}', 'Ticket tools', C.tools, 'create / status / list');
+node('lskill', 6, 'tools', '\u{1F4D8}', 'load_skill', C.tools, 'SKILL.md body');
+// Retrieval
+node('rw', 0, 'retr', '\u270D\uFE0F', 'Query rewrite', C.retr, 'multi-query, HyDE');
+node('hy', 1, 'retr', '\u{1F500}', 'Hybrid search', C.retr, 'dense + BM25, RRF');
+node('rr', 3, 'retr', '\u{1F4CA}', 'Cross-encoder\nreranker', C.retr);
+node('cb', 4, 'retr', '\u{1F4D1}', 'Citation builder', C.retr, '[n] + validation');
+node('mh', 6, 'retr', '\u{1F501}', 'Multi-hop', C.retr, 'span per hop');
+// Data
+node('pol', 0, 'data', '\u{1F4C4}', 'Policy docs', C.data, '25 markdown files');
+node('chroma', 1, 'data', '\u{1F9F1}', 'Chroma', C.data, 'vector index');
+node('empdb', 2, 'data', '\u{1F465}', 'employees.db', C.data, '14 employees');
+node('models', 3, 'data', '\u{1F9EC}', 'Local models', C.data, 'bge-small, MiniLM');
+node('mcp', 5, 'data', '\u{1F50C}', 'MCP server', C.data, 'acme-hr-tickets :8765');
+node('tdb', 6, 'data', '\u{1F39F}\uFE0F', 'tickets.db', C.data);
+
+// ---------- edges ----------
+const TOP = n => ({ x: n.x, y: n.y - 46 });
+const BOT = n => ({ x: n.x, y: n.y + 60 });
+const LEFT = n => ({ x: n.x - 34, y: n.y - 10 });
+const RIGHT = n => ({ x: n.x + 34, y: n.y - 10 });
+function pill(x, y, text, color = C.ink) {
+  const w = text.length * 6.6 + 14;
+  el('rect', { x: x - w / 2, y: y - 10, width: w, height: 19, rx: 9.5, fill: '#fff', stroke: '#d9dce6', 'stroke-width': 1 });
+  el('text', { x, y: y + 3.5, 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle', fill: color }, svg, text);
+}
+function path(pts, { color = 'ink', dashed = false, both = false, width = 2 } = {}) {
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p.x + ',' + p.y).join(' ');
+  const a = { d, fill: 'none', stroke: C[color], 'stroke-width': width, 'stroke-linejoin': 'round', 'marker-end': `url(#a-${color})` };
+  if (both) a['marker-start'] = `url(#a-${color})`;
+  if (dashed) a['stroke-dasharray'] = '3 5';
+  a['stroke-linecap'] = 'round';
+  el('path', a);
+}
+function edge(a, b, opt = {}) {
+  const A = nodes[a], B = nodes[b];
+  const color = opt.color || 'ink';
+  let pts;
+  if (opt.kind === 'h') {                       // same row
+    const r = B.x > A.x;
+    const p1 = r ? RIGHT(A) : LEFT(A), p2 = r ? LEFT(B) : RIGHT(B);
+    pts = [p1, p2];
+    path(pts, { ...opt, color });
+    if (opt.label) pill((p1.x + p2.x) / 2, p1.y - 14, opt.label);
+    return;
+  }
+  const down = B.y > A.y;
+  const p1 = down ? BOT(A) : TOP(A);
+  const p2 = down ? { x: B.x, y: B.y - 46 } : { x: B.x, y: B.y + 60 };
+  pts = [p1, p2];
+  path(pts, { ...opt, color });
+  if (opt.label) pill(p1.x + (opt.dx || 0), opt.near ? p1.y + 24 : (p1.y + p2.y) / 2, opt.label);
+}
+
+// client <-> api
+edge('ui', 'chat', { color: 'client', both: true, label: 'HTTP + SSE tokens' });
+edge('thumbs', 'fb', { color: 'client', label: 'feedback' });
+// api -> agent
+edge('chat', 'svc', { color: 'api', label: 'stream(user, session, msg)' });
+// agent row
+edge('store', 'svc', { kind: 'h', color: 'agent', both: true });
+edge('svc', 'lg', { kind: 'h', color: 'agent', label: 'build agent' });
+edge('lg', 'gpt', { kind: 'h', color: 'llm', both: true, label: 'chat + tools' });
+edge('gpt', 'gem', { kind: 'h', color: 'llm', dashed: true });
+edge('gem', 'gw', { kind: 'h', color: 'llm', dashed: true });
+// agent -> tools band
+{
+  const A = nodes.lg, p1 = BOT(A), p2 = { x: A.x, y: rows.tools - HALF };
+  path([p1, p2], { color: 'agent' });
+  pill(A.x + 70, (p1.y + p2.y) / 2, 'tool calls (ReAct loop)');
+}
+edge('lskill', 'skills', { color: 'tools', label: 'skill body', dx: 0 });
+// tools -> retrieval / data
+edge('search', 'rw', { color: 'tools', label: 'search_policies()', near: true });
+edge('emp', 'empdb', { color: 'tools', label: 'SELECT on my_employee', near: true });
+edge('tick', 'mcp', { color: 'tools', label: 'MCP call', near: true });
+// retrieval chain
+edge('rw', 'hy', { kind: 'h', color: 'retr' });
+edge('hy', 'rr', { kind: 'h', color: 'retr', label: 'fused top-15' });
+edge('rr', 'cb', { kind: 'h', color: 'retr', label: 'top-5' });
+edge('mh', 'cb', { kind: 'h', color: 'retr', dashed: true, label: 'evidence per hop' });
+// retrieval -> data
+edge('hy', 'chroma', { color: 'retr', label: 'vector + keyword' });
+edge('rr', 'models', { color: 'retr', label: 'score pairs' });
+edge('pol', 'chroma', { kind: 'h', color: 'data', dashed: true, label: 'ingest' });
+edge('mcp', 'tdb', { kind: 'h', color: 'data' });
+
+// ---------- MLflow panel ----------
+const PX1 = 1600, PX2 = 1840, PY1 = 150, PY2 = 1235;
+el('rect', { x: PX1, y: PY1, width: PX2 - PX1, height: PY2 - PY1, rx: 18, fill: C.mlf, 'fill-opacity': 0.04, stroke: C.mlf, 'stroke-width': 2.5, 'stroke-dasharray': '7 6' });
+el('rect', { x: PX1 + 8, y: PY1 - 10, width: 150, height: 24, fill: '#fff' });
+el('rect', { x: PX1 + 14, y: PY1 - 14, width: 30, height: 30, rx: 6, fill: C.mlf });
+el('path', { d: `M${PX1 + 24},${PY1 - 5} v16 M${PX1 + 24},${PY1 - 5} h13 l-3,4 l3,4 h-13`, stroke: '#fff', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' });
+el('text', { x: PX1 + 54, y: PY1 + 6, 'font-size': 17, 'font-weight': 700, fill: C.ink }, svg, 'MLflow 3.19');
+el('text', { x: PX1 + 54, y: PY1 + 26, 'font-size': 12.5, fill: C.mute }, svg, 'server :5001, observability');
+
+const mx = (PX1 + PX2) / 2;
+const mnodes = {};
+function mnode(id, y, glyph, label, sub) {
+  mnodes[id] = { x: mx, y };
+  const g = el('g');
+  el('rect', { x: mx - 30, y: y - 40, width: 60, height: 60, rx: 15, fill: C.mlf, filter: 'url(#tile)' }, g);
+  el('rect', { x: mx - 30, y: y - 40, width: 60, height: 30, rx: 15, fill: '#fff', 'fill-opacity': 0.12 }, g);
+  el('text', { x: mx, y: y - 3, 'font-size': 29, 'text-anchor': 'middle', 'font-family': '"Segoe UI Emoji","Apple Color Emoji",sans-serif' }, g, glyph);
+  label.split('\n').forEach((ln, i) => el('text', { x: mx, y: y + 38 + i * 15, 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle', fill: C.ink }, g, ln));
+  if (sub) el('text', { x: mx, y: y + 38 + label.split('\n').length * 15, 'font-size': 11, 'text-anchor': 'middle', fill: C.mute }, g, sub);
+}
+mnode('fb', 270, '\u{1F44D}', 'Feedback and\nassessments', 'HUMAN, JUDGE, CODE');
+mnode('pr', 395, '\u{1F4DD}', 'Prompt registry', '8 prompts, aliases');
+mnode('tr', 520, '\u{1F52D}', 'Tracing', 'user + session metadata');
+mnode('on', 645, '\u{1F4E1}', 'Online scorers', 'sampled live traces');
+mnode('co', 770, '\u{1F4B2}', 'Cost and tokens', 'per trace and run');
+mnode('sk', 895, '\u{1F9E9}', 'Skill registry', 'versions, aliases');
+mnode('mr', 1020, '\u{1F50C}', 'MCP registry', 'server.json, tools');
+mnode('ev', 1145, '\u{1F9EA}', 'Evaluation', 'datasets, scorers, judges');
+
+// internal: tracing -> online scorers
+path([{ x: mx, y: 523 + 0 }, { x: mx, y: 523 }], { color: 'mlf' });
+path([{ x: mx, y: 583 }, { x: mx, y: 603 }], { color: 'mlf' });
+
+// bus edges from layer bands to the panel
+function bus(srcY, dstKey, busX, label, color) {
+  const dstY = mnodes[dstKey].y - 10;
+  const pts = [{ x: BAND_X2, y: srcY }, { x: busX, y: srcY }, { x: busX, y: dstY }, { x: PX1 - 4, y: dstY }];
+  path(pts, { color, dashed: true, width: 2 });
+  pill(PX1 - 40, dstY - 13 * (dstY < srcY ? 1 : 1), label, color === 'ink' ? C.ink : C[color]);
+}
+bus(420, 'fb', 1462, 'log_feedback', 'api');
+bus(565, 'pr', 1474, 'get_prompt', 'agent');
+bus(605, 'tr', 1486, 'spans', 'agent');
+bus(645, 'co', 1530, 'token usage', 'agent');
+bus(765, 'sk', 1518, 'pull skill', 'tools');
+bus(815, 'mr', 1506, 'discover', 'tools');
+bus(975, 'ev', 1494, 'evaluate()', 'retr');
+
+// ---------- legend ----------
+const ly = 1320;
+el('line', { x1: 90, y1: ly, x2: 150, y2: ly, stroke: C.ink, 'stroke-width': 2, 'marker-end': 'url(#a-ink)' });
+el('text', { x: 162, y: ly + 5, 'font-size': 14, fill: C.mute }, svg, 'request / data flow');
+el('line', { x1: 340, y1: ly, x2: 400, y2: ly, stroke: C.ink, 'stroke-width': 2, 'stroke-dasharray': '3 5', 'marker-end': 'url(#a-ink)' });
+el('text', { x: 412, y: ly + 5, 'font-size': 14, fill: C.mute }, svg, 'observability, optional or offline path');
+el('text', { x: 90, y: ly + 38, 'font-size': 13, fill: C.mute }, svg, 'Security: user_id is injected server-side, employee SQL is a single SELECT on the caller\u2019s own row, sessions and memory are scoped per user, memory refuses authority claims.');
+el('text', { x: 90, y: ly + 60, 'font-size': 13, fill: C.mute }, svg, 'Budget: every LLM call is written to a cost ledger and stops at $2.50 (BudgetExceeded). Embeddings and reranking run locally.');
+</script>
+</body>
+</html>

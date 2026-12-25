@@ -11,6 +11,7 @@ Each folder here is a small, self-contained experiment. Most were built for vide
 | Area | Experiment | What you'll learn | Type |
 |---|---|---|---|
 | **RAG** | [RAG Pipeline Series](RAG/rag/rag-notebooks) | Build RAG from first principles over 14 notebooks: chunking, BM25, embeddings, hybrid search, re-ranking, agentic RAG with LangGraph, MLflow evaluation | Notebook course |
+| | [Acme Assistant (Agentic RAG)](RAG/acme-assistant) | Enterprise agentic RAG chatbot over one HR/IT/Finance knowledge base: 20 notebooks (reranking, query rewriting, multi-hop, memory, tools, skills, MCP, evaluation) plus a FastAPI + React app, with MLflow 3.19 tracing, prompt/skill/MCP registries, AI Gateway and cost tracking | Notebook series + full-stack app |
 | **Computer Vision** | [Invoice Extraction with VLMs](ComputerVision/invoice_extraction) | 9-part series: baseline, metrics, vLLM inference, Unsloth fine-tuning of Qwen-VL on CORD-v2 | Notebooks + video series |
 | | [OpenAI Invoice Extraction + MLflow](ComputerVision/openai_invoice_extraction) | Compare GPT-5-mini and GPT-5-nano with MLflow prompt versioning, tracing and evaluation | Notebook |
 | | [Doubleword Batch Invoice Extraction](ComputerVision/doubleword) | Batch invoice extraction on CORD-v2 using Qwen3-VL-235B through the Doubleword batch API | Notebook |
@@ -39,6 +40,19 @@ Each folder here is a small, self-contained experiment. Most were built for vide
 - **Retrieval (1–10):** loading → chunking → TF-IDF/BM25 → dense embeddings → Chroma → metadata filtering → hybrid search with RRF → retrieval metrics (MRR, NDCG) → cross-encoder re-ranking
 - **Generation & agents (11–13):** Gradio RAG app → tool-calling agent (document + web search) → stateful LangGraph agent with memory
 - **Observability (14):** MLflow prompt registry, traces and LLM-as-judge evaluation
+
+### 🏢 Acme Assistant: an agentic RAG app with MLflow observability
+[`RAG/acme-assistant`](RAG/acme-assistant) goes from basic RAG to a production-style assistant. Employees ask HR, IT and Finance questions; the agent retrieves policies (hybrid search + cross-encoder rerank), queries their own HR record, opens tickets over MCP, cites its sources and remembers context per user.
+
+<p align="center">
+  <a href="RAG/acme-assistant/docs/media/acme-assistant-demo.mp4">
+    <img src="RAG/acme-assistant/docs/media/acme-assistant-demo.gif" alt="Acme Assistant demo" width="800">
+  </a>
+</p>
+
+- **Notebooks (00–16):** chunking, prompt registry, citations, evaluation and custom judges, query rewriting, multi-hop, memory, tools, LangGraph agents, skills, MCP, cost and AI Gateway, feedback loop, online monitoring
+- **App:** FastAPI (SSE streaming) + React UI, LangChain with OpenAI/Gemini, every step traced in MLflow
+- **Run it:** `uv sync`, start MLflow on port 5001, `uv run python -m agentic_rag.ingest`, then `uv run uvicorn agentic_rag.api.main:app` (details in its README)
 
 ### 🧾 Invoice extraction with vision-language models
 Several experiments use the **CORD-v2** receipt dataset, so you can compare approaches directly:
@@ -83,7 +97,7 @@ Each experiment is **independent**, with its own dependencies. Go into the folde
 
 ```
 TheAIGuy/
-├── RAG/              # 14-notebook RAG course (retrieval → agents → evaluation)
+├── RAG/              # RAG course (14 notebooks) + Acme Assistant agentic RAG app
 ├── ComputerVision/   # VLM invoice extraction, OCR, LLM-based data annotation
 ├── NLP/              # classification at scale, open LLMs, clustering, MLflow, YouTube chatbot
 ├── Speech/           # Nemotron ASR (streaming + benchmark), Kokoro TTS dataset generation
