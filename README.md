@@ -12,6 +12,7 @@ Each folder here is a small, self-contained experiment. Most were built for vide
 |---|---|---|---|
 | **RAG** | [RAG Pipeline Series](RAG/rag/rag-notebooks) | Build RAG from first principles over 14 notebooks: chunking, BM25, embeddings, hybrid search, re-ranking, agentic RAG with LangGraph, MLflow evaluation | Notebook course |
 | | [Acme Assistant (Agentic RAG)](RAG/acme-assistant) | Enterprise agentic RAG chatbot over one HR/IT/Finance knowledge base: 20 notebooks (reranking, query rewriting, multi-hop, memory, tools, skills, MCP, evaluation) plus a FastAPI + React app, with MLflow 3.19 tracing, prompt/skill/MCP registries, AI Gateway and cost tracking | Notebook series + full-stack app |
+| | [AI Career Pilot (Agentic RAG)](RAG/career-pilot) | Agentic RAG career coach for AI/ML students built on open data only (O*NET, Stack Overflow Developer Survey 2026, open course repos): 22 notebooks (hybrid search + rerank, guarded text-to-SQL, memory, skills, MCP, evaluation, AI Gateway, cost tracking) plus a FastAPI + React app, all traced in MLflow 3.19 with `gpt-6-luna` for under $3 | Notebook series + full-stack app |
 | **Computer Vision** | [Invoice Extraction with VLMs](ComputerVision/invoice_extraction) | 9-part series: baseline, metrics, vLLM inference, Unsloth fine-tuning of Qwen-VL on CORD-v2 | Notebooks + video series |
 | | [OpenAI Invoice Extraction + MLflow](ComputerVision/openai_invoice_extraction) | Compare GPT-5-mini and GPT-5-nano with MLflow prompt versioning, tracing and evaluation | Notebook |
 | | [Doubleword Batch Invoice Extraction](ComputerVision/doubleword) | Batch invoice extraction on CORD-v2 using Qwen3-VL-235B through the Doubleword batch API | Notebook |
@@ -53,6 +54,17 @@ Each folder here is a small, self-contained experiment. Most were built for vide
 - **Notebooks (00–16):** chunking, prompt registry, citations, evaluation and custom judges, query rewriting, multi-hop, memory, tools, LangGraph agents, skills, MCP, cost and AI Gateway, feedback loop, online monitoring
 - **App:** FastAPI (SSE streaming) + React UI, LangChain with OpenAI/Gemini, every step traced in MLflow
 - **Run it:** `uv sync`, start MLflow on port 5001, `uv run python -m agentic_rag.ingest`, then `uv run uvicorn agentic_rag.api.main:app` (details in its README)
+
+### 🎓 AI Career Pilot: agentic RAG on open career data
+[`RAG/career-pilot`](RAG/career-pilot) is a second agentic RAG app, this time for students planning an AI/ML career. A student signs in with a handle, says what they know, and the agent explains roles from O*NET and the Stack Overflow Developer Survey, answers counting questions with guarded text-to-SQL, compares skills with a target role, builds a week-by-week study plan from open course lessons, runs mock interviews, and saves roadmaps to a tracker over MCP.
+
+<p align="center">
+  <img src="RAG/career-pilot/docs/demo/career-pilot-demo.gif" alt="AI Career Pilot demo" width="800">
+</p>
+
+- **Notebooks (00-16):** the same topics as Acme, one dataset throughout, with licences and limits listed in `DATA_SOURCES.md`
+- **App:** FastAPI (SSE) + React, LangGraph agent, MCP `career-tracker` server, per-user memory with a safety filter, one MLflow trace per chat turn with cost
+- **Run it:** `uv sync`, `uv run python scripts/build_data.py`, `uv run python -m career_pilot.ingest`, start MLflow on port 5001, then `uv run uvicorn career_pilot.api.main:app --port 8010` (details in its README)
 
 ### 🧾 Invoice extraction with vision-language models
 Several experiments use the **CORD-v2** receipt dataset, so you can compare approaches directly:
@@ -97,7 +109,7 @@ Each experiment is **independent**, with its own dependencies. Go into the folde
 
 ```
 TheAIGuy/
-├── RAG/              # RAG course (14 notebooks) + Acme Assistant agentic RAG app
+├── RAG/              # RAG course (14 notebooks) + Acme Assistant and AI Career Pilot agentic RAG apps
 ├── ComputerVision/   # VLM invoice extraction, OCR, LLM-based data annotation
 ├── NLP/              # classification at scale, open LLMs, clustering, MLflow, YouTube chatbot
 ├── Speech/           # Nemotron ASR (streaming + benchmark), Kokoro TTS dataset generation

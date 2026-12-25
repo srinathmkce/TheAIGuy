@@ -1,0 +1,27 @@
+# Environment / secrets
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+*.db
+*.sqlite
+*.sqlite3
+mlflow.db
+mlruns/
+mlartifacts/
+storage/
+.cache/
+data/raw/
+frontend/node_modules/
+frontend/dist/
+examples/notebooks/*.csv
+CLAUDE.md
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

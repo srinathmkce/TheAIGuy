@@ -1,0 +1,43 @@
+{
+  "onet": {
+    "url": "https://www.onetcenter.org/dl_files/database/db_31_1_text.zip",
+    "sha256": "9758c1c78f148c5bf7f2f05508794c272897b79ffaba49b79a784812f85dd623",
+    "license": "CC BY 4.0",
+    "version": "O*NET 31.1 Database"
+  },
+  "stackoverflow_survey_2026": {
+    "url": "https://github.com/StackExchange/Survey/raw/refs/heads/main/packages/archive/2026/survey_results_public.csv",
+    "sha256": "ad520b4d5d71f240141e63f0d6f81a3b1898cbdc69efe9ea985496533b15fc2c",
+    "license": "ODbL 1.0"
+  },
+  "Generative-AI-For-Beginners": {
+    "url": "https://github.com/microsoft/Generative-AI-For-Beginners.git",
+    "commit": "899f0de456385848e639b37ec639ad6ea097f97a",
+    "license": "MIT"
+  },
+  "AI-For-Beginners": {
+    "url": "https://github.com/microsoft/AI-For-Beginners.git",
+    "commit": "46ee499a1a394a39e0dede586361d477fa982d25",
+    "license": "MIT"
+  },
+  "ML-For-Beginners": {
+    "url": "https://github.com/microsoft/ML-For-Beginners.git",
+    "commit": "8bc5d13acf7062099b8fdc9330bbe41253fdf132",
+    "license": "MIT"
+  },
+  "huggingface-course": {
+    "url": "https://github.com/huggingface/course.git",
+    "commit": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+    "license": "Apache-2.0"
+  },
+  "ml-interviews": {
+    "url": "https://github.com/alirezadir/Machine-Learning-Interviews.git",
+    "commit": "b1646ddd734c85bdd6013aada22f753e74c688fd",
+    "license": "MIT"
+  },
+  "ds-interviews": {
+    "url": "https://github.com/alexeygrigorev/data-science-interviews.git",
+    "commit": "919f44547ef5ffc2bd59674fd301940529f4c1a8",
+    "license": "CC-BY-4.0"
+  }
+}
